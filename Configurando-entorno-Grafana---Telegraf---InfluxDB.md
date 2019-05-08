@@ -247,6 +247,5 @@ sudo telegraf -test -config /etc/telegraf/telegraf.conf --input-filter cpu
 sudo telegraf -test -config /etc/telegraf/telegraf.conf --input-filter net
 sudo telegraf -test -config /etc/telegraf/telegraf.conf --input-filter mem
 ```
-
-
+Hasta este punto se tiene configurado el entorno, ahora viene la integración de las herramientas para dar paso al TIG Stack.
 
