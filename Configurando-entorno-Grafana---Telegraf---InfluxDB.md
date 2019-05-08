@@ -6,7 +6,7 @@ PaaS : AWS EC2
 
 ### Grafana
 
-### Instalando
+#### Instalación
 Hay varios métodos para instalar y puedes elegir el que mejor te acomode en la documentación oficial:
 
 [https://grafana.com/docs/installation/debian/](https://grafana.com/docs/installation/debian/)
@@ -45,7 +45,7 @@ Processing triggers for ureadahead (0.100.0-19.1) ...\
 Processing triggers for systemd (229-4ubuntu21.21) ...\
 ```
 
-### Configuración
+#### Configuración
 Conexion por localhost en el puerto 3000 por defecto si la conxion es de manera remota tiene que configurar el archivo `/etc/hosts` y poner la IP que corresponda a su servidor.
 
 ```
@@ -78,7 +78,7 @@ Agregar la regla en Inbound y Outbound para el puerto 3000\
 `Type               Protocol   Port Range  Source      Description`\
 `Custom TCP Rule ` `TCP        3000        0.0.0.0/0`
 
-### Iniciando
+#### Iniciando
 ```
 http://localhost:3000/
 http://[IP-Server]:3000/
@@ -87,3 +87,166 @@ Usuario: admin\
 Clave: admin
 
 Mas información: [https://grafana.com/docs/guides/getting_started/](https://grafana.com/docs/guides/getting_started/)
+
+***
+
+### InfluxDB
+
+#### Instalación
+
+El primer paso a dar consiste en instalar la serie de tiempo influxdb en el sistema.\
+Paso 1\
+`sudo curl -sL https://repos.influxdata.com/influxdb.key | sudo apt-key add –`\
+
+![https://github.com/YairPR/Monitoring/blob/master/step_01.jpg](https://github.com/YairPR/Monitoring/blob/master/step_01.jpg)
+
+Paso 2\
+Ahora, vamos a añadir el repositorio de influxdata:\
+`source /etc/lsb-release`
+`echo "deb https://repos.influxdata.com/${DISTRIB_ID,,} ${DISTRIB_CODENAME} stable" | sudo tee /etc/apt/sources.list.d/influxdb.list`
+
+Paso 3:\
+Actualizar el repositorio con: `sudo apt update` si ya esta actualizado pasar al punto 4.
+
+Paso 4\
+Instalamos el paquete de influxdb con el siguiente comando:\
+`sudo apt install influxdb -y`
+
+Paso 5\
+Después de que la instalación finalice, vamos a iniciar el servicio influxdb y habilitarlo para que se inicie cada vez durante el arranque del sistema con los siguientes comandos:\
+```
+sudo systemctl start influxdb
+sudo systemctl enable influxdb
+```
+
+Paso 6\
+Vamos a comprobar los puertos abiertos en Ubuntu:\
+`netstat -plntu`\
+Allí debemos asegurarnos que los puertos influxdb '8088' y '8086' estén en el estado ESCUCHAR.\
+Para ver los parametros de configuración de influxdb\
+`influxdb config`
+
+#### Configuración
+
+#### Cómo crear base de datos y usuario de InfluxDB en Ubuntu Linux\
+Con el fin de almacenar todos los datos de los agentes de telegraf, será necesario configurar la base de datos y el usuario de influxdb en el sistema. InfluxDB cuenta con la herramienta CLI denominada influx la cual permite interactuar con el servidor InfluxDB.
+
+Paso 1\
+El comando Influx nos da acceso a la base de datos:
+`Influx`
+Esto nos concede el acceso a la base de datos:
+![https://github.com/YairPR/Monitoring/blob/master/tempsnip.png](https://github.com/YairPR/Monitoring/blob/master/tempsnip.png)
+
+Paso 2\
+Allí vamos a añadir lo siguiente para crear la base de datos y el usuario para telegraf.
+
+`create database telegraf`\
+`create user telegraf with password 'contraseña'`
+
+Esto creara un usuario telegraf con la contraseña que asignemos. Si deseamos comprobar la base de datos creada junto a su usuario ejecutamos:\
+```
+show databases
+show users
+```
+
+***
+
+### Telegraf
+
+Puesto que Telegraf ha sido creado por influxdata, la cual creo también influxdb; por ello, cuando se agregó la clave y el repositorio de influxdata al sistema, es posible instalar ambas aplicaciones.\
+
+#### Instalación
+
+Paso 1\
+Para esto ejecutamos la siguiente línea:
+`sudo apt install telegraf -y`
+
+Paso 2\
+Ahora vamos a iniciar el servicio de telegrafía y habilitarlo para que se inicie cada vez que se inicia Ubuntu:\
+```
+sudo systemctl start telegraf
+sudo systemctl enable telegraf
+```
+
+Paso 3\
+Para comprobar su estado ejecutamos la siguiente línea y podemos ver que su estado es activo y ejecutándose.\
+`sudo systemctl status telegraf`
+![https://github.com/YairPR/Monitoring/blob/master/telgf.JPG](https://github.com/YairPR/Monitoring/blob/master/telgf.JPG)
+
+#### Configuración
+
+Telegraf es un agente basado en complementos y cuenta con 4 tipos de complementos de concepto que son:
+A través de los 'Plugins de entrada' para recopilar métricas.
+Con los 'Plugins de procesador' para transformar, gestionar y filtrar métricas.
+Tomando los ‘Complementos de adición' para crear y agregar métricas.
+Con los 'Complementos de salida' con el fin de escribir métricas en múltiples destinos, incluido influxdb.
+
+Paso 1\
+Para configurarlo iremos al directorio respectivo así:\
+`cd /etc/telegraf/`
+
+Luego, renombraremos el archivo original:\
+`mv telegraf.conf telegraf.conf.default`
+
+Paso 2\
+Ahora crearemos un archivo de configuración llamado telegraf.conf con algún editor de texto, en este caso con nano:\
+`sudo vi telegraf.conf`\
+
+```
+ctrl+o = crea una nueva linea hacia abajo
+tecla i= para insertar texto
+tecla a= inserta texto una letra a la derecha
+esc para blocquear pantalla
+:x = para salir y guardar
+```
+
+En este nuevo archivo pegaremos la siguiente configuración:\
+
+```
+# Global Agent Configuration
+[agent]
+  hostname = "localhost"
+  flush_interval = "15s"
+  interval = "15s"
+ 
+ 
+# Input Plugins
+[[inputs.cpu]]
+    percpu = true
+    totalcpu = true
+    collect_cpu_time = false
+    report_active = false
+[[inputs.disk]]
+    ignore_fs = ["tmpfs", "devtmpfs", "devfs"]
+[[inputs.io]]
+[[inputs.mem]]
+[[inputs.net]]
+[[inputs.system]]
+[[inputs.swap]]
+[[inputs.netstat]]
+[[inputs.processes]]
+[[inputs.kernel]]
+ 
+# Output Plugin InfluxDB
+[[outputs.influxdb]]
+  database = "telegraf"
+  urls = [ "http://127.0.0.1:8086" ]
+  username = "telegraf"
+  password = "*********"
+```
+Paso 3\
+Telegraf integra el comando telegraf con el fin de administrar la configuración, incluyendo la generación de la configuración.\
+Para ello ejecutamos lo siguiente:
+`telegraf config -input-filter cpu:mem:disk:swap:system -output-filter influxdb > telegraf.conf`\
+`cat telegraf.conf`\
+Luego de esto podemos reiniciar el servicio ejecutando:\
+`sudo systemctl restart telegraf`\
+Será posible validar la configuración de Telegraf ejecutando las siguientes líneas:\
+```
+sudo telegraf -test -config /etc/telegraf/telegraf.conf --input-filter cpu
+sudo telegraf -test -config /etc/telegraf/telegraf.conf --input-filter net
+sudo telegraf -test -config /etc/telegraf/telegraf.conf --input-filter mem
+```
+
+
+
