@@ -83,7 +83,7 @@ Agregar la regla en Inbound y Outbound para el puerto 3000\
 http://localhost:3000/
 http://[IP-Server]:3000/
 ```
-Usuario: admin
+Usuario: admin\
 Clave: admin
 
 Mas información: [https://grafana.com/docs/guides/getting_started/](https://grafana.com/docs/guides/getting_started/)
