@@ -77,6 +77,7 @@ En mi caso en AWS tuve que editar el security group en la consola EC2>NETWORK & 
 Agregar la regla en Inbound y Outbound para el puerto 3000\
 `Type               Protocol   Port Range  Source      Description`\
 `Custom TCP Rule ` `TCP        3000        0.0.0.0/0`
+`sudo service grafana-server restart`
 
 #### Iniciando
 ```
