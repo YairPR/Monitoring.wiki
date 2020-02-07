@@ -101,6 +101,10 @@ Paso 1\
 
 ![https://github.com/YairPR/Monitoring/blob/master/step_01.jpg](https://github.com/YairPR/Monitoring/blob/master/step_01.jpg)
 
+Tambien puede seguir los pases en la documentación oficial:\
+
+[https://docs.influxdata.com/influxdb/v1.7/introduction/installation/](https://docs.influxdata.com/influxdb/v1.7/introduction/installation/)
+
 Paso 2\
 Ahora, vamos a añadir el repositorio de influxdata:\
 `source /etc/lsb-release`
@@ -113,12 +117,51 @@ Paso 4\
 Instalamos el paquete de influxdb con el siguiente comando:\
 `sudo apt install influxdb -y`
 
+ó Tambien
+`Or if your operating system is using systemd (Ubuntu 15.04+, Debian 8+):
+
+sudo apt-get update && sudo apt-get install influxdb
+sudo systemctl unmask influxdb.service
+sudo systemctl start influxdb`
+
 Paso 5\
 Después de que la instalación finalice, vamos a iniciar el servicio influxdb y habilitarlo para que se inicie cada vez durante el arranque del sistema con los siguientes comandos:\
 ```
 sudo systemctl start influxdb
 sudo systemctl enable influxdb
 ```
+##Ante algún error si desea desinstalar\
+`
+Uninstall just influxdb-client
+sudo apt-get remove influxdb-client
+Which will remove just the influxdb-client package itself.
+
+Uninstall influxdb-client and its dependencies
+sudo apt-get remove --auto-remove influxdb-client
+This will remove the influxdb-client package and any other dependant packages which are no longer needed.
+
+Purging your config/data too
+If you also want to delete your local/config files for influxdb-client then this will work.
+sudo apt-get purge influxdb-client  
+Or similarly, like this influxdb-client
+
+sudo apt-get purge --auto-remove influxdb-client  
+`
+
+##Desinstalar INFLUXD
+
+`$ sudo apt-get remove influxdb 
+Uninstall influxdb including dependent package
+If you would like to remove influxdb and it's dependent packages which are no longer needed from Ubuntu,
+
+$ sudo apt-get remove --auto-remove influxdb 
+Use Purging influxdb
+If you use with purge options to influxdb package all the configuration and dependent packages will be removed.
+
+$ sudo apt-get purge influxdb 
+If you use purge options along with auto remove, will be removed everything regarding the package, It's really useful when you want to reinstall again.
+
+$ sudo apt-get purge --auto-remove influxdb `
 
 Paso 6\
 Vamos a comprobar los puertos abiertos en Ubuntu:\
